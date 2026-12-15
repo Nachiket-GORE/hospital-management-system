@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Dashboard - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.appointments') }}">My Appointments</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_history') }}">History</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.user_doctor') }}">Doctors</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">Patient Dashboard</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Profile Card -->
+        <div class="custom-mt-5">
+            <div class="custom-card">
+                <div class="custom-card-header custom-text-center">
+                    <h3>Profile Information</h3>
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-row custom-mb-3">
+                        <div class="custom-col-md-4">
+                            <p><strong>Name:</strong> {{ patient.name }}</p>
+                        </div>
+                        <div class="custom-col-md-4">
+                            <p><strong>Email:</strong> {{ patient.user.email }}</p>
+                        </div>
+                        <div class="custom-col-md-4">
+                            <p><strong>Contact:</strong> {{ patient.contact or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="custom-row custom-mb-3">
+                        <div class="custom-col-md-4">
+                            <p><strong>Address:</strong> {{ patient.address or 'N/A' }}</p>
+                        </div>
+                        <div class="custom-col-md-4">
+                            <p><strong>Date of Birth:</strong> {{ patient.date_of_birth.strftime('%Y-%m-%d') if patient.date_of_birth else 'N/A' }}</p>
+                        </div>
+                        <div class="custom-col-md-4">
+                            <p><strong>Gender:</strong> {{ patient.gender or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="custom-row">
+                        <div class="custom-col-md-12">
+                            <a href="{{ url_for('main.edit_patient_profile') }}" class="custom-btn custom-btn-primary">Edit Profile</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <br>
+        <!-- Quick Stats - 3 Box -->
+        <div class="custom-row custom-mt-5">
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Total Appointments</h5>
+                        <p class="custom-card-text">{{ total_appointments }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Upcoming Appointments</h5>
+                        <p class="custom-card-text">{{ upcoming_appointments|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Completed Appointments</h5>
+                        <p class="custom-card-text">{{ completed_appointments_count }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #5B21B6;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; background-color: #5B21B6; color: white;">
+                    <h3 style="margin: 0;">Available Departments</h3>
+                    <input type="text" id="deptSearch" placeholder="Search departments..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;" id="deptTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Description</th>
+                                <th>Available Doctors</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for department in departments %}
+                            <tr>
+                                <td>{{ department.id }}</td>
+                                <td>{{ department.name }}</td>
+                                <td>{{ department.description or 'N/A' }}</td>
+                                <td>{{ department.doctors_registered }}</td>
+                                <td>
+                                    <a href="{{ url_for('main.department_info', department_id=department.id) }}" class="custom-btn custom-btn-primary custom-btn-sm">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Department search functionality - search all cells including dates and numbers
+        const deptSearchInput = document.getElementById('deptSearch');
+        if (deptSearchInput) {
+            deptSearchInput.addEventListener('keyup', function() {
+                const searchValue = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('#deptTable tbody tr');
+
+                rows.forEach(row => {
+                    let found = false;
+                    // Search all cells in the row
+                    for (let i = 0; i < row.cells.length; i++) {
+                        const cellText = row.cells[i].textContent.toLowerCase().trim();
+                        if (cellText.includes(searchValue)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    row.style.display = found ? '' : 'none';
+                });
+            });
+        }
+    </script>
+</body>
+</html>

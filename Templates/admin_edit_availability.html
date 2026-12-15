@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Availability - {{ availability.doctor.name }} - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.admin_create_availability', doctor_id=availability.doctor_id) }}">Back to Availabilities</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <div class="custom-row custom-justify-content-center">
+            <div class="custom-col-md-8">
+                <div class="custom-card">
+                    <div class="custom-card-header">
+                        <h3 class="custom-text-center">Edit Availability for {{ availability.doctor.name }} - {{ availability.date.strftime('%Y-%m-%d') }}</h3>
+                    </div>
+                    <div class="custom-card-body">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                                        {{ message }}
+                                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                                    </div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                        <form method="POST" id="editAvailabilityForm">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div id="slotsContainer">
+                                {% for slot in availability.slots %}
+                                <div class="slot-row custom-mb-3">
+                                    <div class="custom-row">
+                                        <div class="custom-col-md-5">
+                                            <label class="custom-form-label">Start Time</label>
+                                            <input type="time" class="custom-form-control start-time" name="start_time[]" value="{{ slot.start_time }}" required>
+                                        </div>
+                                        <div class="custom-col-md-5">
+                                            <label class="custom-form-label">End Time</label>
+                                            <input type="time" class="custom-form-control end-time" name="end_time[]" value="{{ slot.end_time }}" required>
+                                        </div>
+                                        <div class="custom-col-md-2 custom-d-flex custom-align-items-end">
+                                            <button type="button" class="custom-btn custom-btn-danger remove-slot" style="display: {% if availability.slots|length > 1 %}block{% else %}none{% endif %};">Remove</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <div class="custom-mb-3">
+                                <button type="button" class="custom-btn custom-btn-secondary" id="addSlot">Add Another Slot</button>
+                            </div>
+
+                            <div class="custom-d-grid">
+                                <button type="submit" class="custom-btn custom-btn-primary">Update Availability</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.getElementById('addSlot').addEventListener('click', function() {
+            const container = document.getElementById('slotsContainer');
+            const slotRows = container.querySelectorAll('.slot-row');
+            const newSlotRow = slotRows[0].cloneNode(true);
+
+            // Clear input values
+            newSlotRow.querySelector('.start-time').value = '';
+            newSlotRow.querySelector('.end-time').value = '';
+
+            // Show remove button for all rows
+            container.querySelectorAll('.remove-slot').forEach(btn => btn.style.display = 'block');
+
+            container.appendChild(newSlotRow);
+        });
+
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-slot')) {
+                const container = document.getElementById('slotsContainer');
+                const slotRows = container.querySelectorAll('.slot-row');
+
+                if (slotRows.length > 1) {
+                    e.target.closest('.slot-row').remove();
+
+                    // Hide remove button if only one row left
+                    if (container.querySelectorAll('.slot-row').length === 1) {
+                        container.querySelector('.remove-slot').style.display = 'none';
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

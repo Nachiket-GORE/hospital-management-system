@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Doctor - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.admin_dashboard') }}">Back to Dashboard</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">Edit Doctor Profile</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="custom-card" style="border: 2px solid #14B8A6;">
+            <div class="custom-card-header custom-text-center" style="background-color: #14B8A6; color: white;">
+                <h3 class="custom-card-title" style="margin:0;">Edit Doctor Profile</h3>
+            </div>
+            <div class="custom-card-body">
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="custom-mb-3">
+                        <label for="name" class="custom-form-label">Full Name</label>
+                        <input type="text" class="custom-form-control" id="name" name="name" value="{{ doctor.name }}" required>
+                    </div>
+                    <div class="custom-mb-3">
+                        <label for="specialization_id" class="custom-form-label">Specialization</label>
+                        <select class="custom-form-select" id="specialization_id" name="specialization_id" required>
+                            <option value="">Select Department</option>
+                            {% for department in departments %}
+                            <option value="{{ department.id }}" {% if department.id == doctor.specialization_id %}selected{% endif %}>{{ department.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="custom-mb-3">
+                        <label for="experience_years" class="custom-form-label">Experience (Years)</label>
+                        <input type="number" class="custom-form-control" id="experience_years" name="experience_years" value="{{ doctor.experience_years }}" required>
+                    </div>
+                    <div class="custom-mb-3">
+                        <label for="email" class="custom-form-label">Email</label>
+                        <input type="email" class="custom-form-control" id="email" name="email" value="{{ doctor.user.email }}" required>
+                    </div>
+                    <div class="custom-mb-3">
+                        <label for="contact" class="custom-form-label">Contact</label>
+                        <input type="text" class="custom-form-control" id="contact" name="contact" value="{{ doctor.contact or '' }}">
+                    </div>
+                    <div class="custom-mb-3">
+                        <label for="password" class="custom-form-label">New Password (leave blank to keep current)</label>
+                        <input type="password" class="custom-form-control" id="password" name="password">
+                    </div>
+                    <div class="custom-d-flex" style="gap:0.5rem;">
+                        <button type="submit" class="custom-btn custom-btn-primary">Update Doctor</button>
+                        <a href="{{ url_for('main.all_doctors') }}" class="custom-btn custom-btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

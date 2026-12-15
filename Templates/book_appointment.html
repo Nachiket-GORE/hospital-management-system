@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment - Hospital Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <div class="custom-navbar-nav custom-ms-auto">
+                <a class="custom-nav-link" href="{{ url_for('main.patient_dashboard') }}">Back to Dashboard</a>
+                <a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a>
+            </div>
+        </div>
+    </nav>
+    <div class="custom-container" style="display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 70px); padding: 2rem 1rem;">
+        <div style="width: 100%; max-width: 600px;">
+            <div class="custom-card">
+                <div class="custom-card-header" style="background-color: #0EA5A4; color: white; text-align: center;">
+                    <h3 style="margin: 0;">Confirm Appointment Booking</h3>
+                </div>
+                <div class="custom-card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="custom-alert custom-alert-{{ category }} custom-mb-4" role="alert" style="padding: 1rem; border-radius: 0.25rem;">
+                                    {{ message }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <div class="custom-mb-4">
+                        <div class="custom-row">
+                            <div class="custom-col-md-6">
+                                <p style="margin-bottom: 1rem;"><strong style="color: #333;">Doctor:</strong><br>{{ doctor.name }}</p>
+                                <p style="margin-bottom: 1rem;"><strong style="color: #333;">Specialization:</strong><br>{{ doctor.department.name }}</p>
+                            </div>
+                            <div class="custom-col-md-6">
+                                <p style="margin-bottom: 1rem;"><strong style="color: #333;">Date:</strong><br>{{ date }}</p>
+                                <p style="margin-bottom: 1rem;"><strong style="color: #333;">Time:</strong><br>{{ start_time }} - {{ end_time }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <form method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="submit" class="custom-btn custom-btn-success" style="flex: 1;">Confirm Booking</button>
+                            <a href="{{ url_for('main.availability_schedule', doctor_id=doctor.id) }}" class="custom-btn custom-btn-secondary" style="flex: 1; text-align: center; text-decoration: none;">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

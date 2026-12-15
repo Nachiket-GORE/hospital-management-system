@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Appointments - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_dashboard') }}">Dashboard</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_history') }}">History</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">My Appointments</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Upcoming Appointments Table -->
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #5B21B6;">
+                <div class="custom-card-header" style="background-color: #5B21B6; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0;">Upcoming Appointments</h3>
+                    <input type="text" id="searchUpcoming" placeholder="Search appointments..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-table-responsive">
+                        <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;">
+                            <thead style="background-color: #14B8A6; color: white;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingTableBody">
+                                {% for appointment in upcoming_appointments %}
+                                <tr>
+                                    <td>{{ appointment.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</td>
+                                    <td>{{ appointment.doctor.name }}</td>
+                                    <td>{{ appointment.doctor.department.name }}</td>
+                                    <td>
+                                        <a href="{{ url_for('main.update_appointment', appointment_id=appointment.id) }}" class="custom-btn custom-btn-warning custom-btn-sm">Update</a>
+                                        <form method="POST" action="{{ url_for('main.cancel_appointment', appointment_id=appointment.id) }}" class="custom-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="custom-btn custom-btn-danger custom-btn-sm" onclick="return confirm('Are you sure you want to cancel this appointment?')">Cancel</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not upcoming_appointments %}
+                        <p class="custom-text-muted">No upcoming appointments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Completed Appointments Table -->
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #5B21B6;">
+                <div class="custom-card-header" style="background-color: #5B21B6; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0;">Completed Appointments</h3>
+                    <input type="text" id="searchCompleted" placeholder="Search appointments..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-table-responsive">
+                        <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;">
+                            <thead style="background-color: #14B8A6; color: white;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Completed Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="completedTableBody">
+                                {% for appointment in completed_appointments %}
+                                <tr>
+                                    <td>{{ appointment.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</td>
+                                    <td>{{ appointment.doctor.name }}</td>
+                                    <td>{{ appointment.doctor.department.name }}</td>
+                                    <td>{{ appointment.updated_at.strftime('%Y-%m-%d %H:%M') if appointment.updated_at else 'N/A' }}</td>
+                                    <td><span class="custom-badge custom-badge-success">{{ appointment.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not completed_appointments %}
+                        <p class="custom-text-muted">No completed appointments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Cancelled Appointments Table -->
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #5B21B6;">
+                <div class="custom-card-header" style="background-color: #5B21B6; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0;">Cancelled Appointments</h3>
+                    <input type="text" id="searchCancelled" placeholder="Search appointments..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-table-responsive">
+                        <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;">
+                            <thead style="background-color: #14B8A6; color: white;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Doctor</th>
+                                    <th>Department</th>
+                                    <th>Cancelled Time</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="cancelledTableBody">
+                                {% for appointment in cancelled_appointments %}
+                                <tr>
+                                    <td>{{ appointment.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</td>
+                                    <td>{{ appointment.doctor.name }}</td>
+                                    <td>{{ appointment.doctor.department.name }}</td>
+                                    <td>{{ appointment.updated_at.strftime('%Y-%m-%d %H:%M') if appointment.updated_at else 'N/A' }}</td>
+                                    <td><span class="custom-badge custom-badge-danger">{{ appointment.status }}</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not cancelled_appointments %}
+                        <p class="custom-text-muted">No cancelled appointments.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-text-center custom-mt-4">
+            <a href="{{ url_for('main.patient_dashboard') }}" class="custom-btn custom-btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function setupTableSearch(inputId, tableBodyId) {
+            const searchInput = document.getElementById(inputId);
+            if (searchInput) {
+                searchInput.addEventListener('keyup', function() {
+                    const searchValue = this.value.toLowerCase().trim();
+                    const rows = document.querySelectorAll('#' + tableBodyId + ' tr');
+                    rows.forEach(row => {
+                        let found = false;
+                        for (let i = 0; i < row.cells.length; i++) {
+                            const cellText = row.cells[i].textContent.toLowerCase().trim();
+                            if (cellText.includes(searchValue)) {
+                                found = true;
+                                break;
+                            }
+                        }
+                        row.style.display = found ? '' : 'none';
+                    });
+                });
+            }
+        }
+
+        setupTableSearch('searchUpcoming', 'upcomingTableBody');
+        setupTableSearch('searchCompleted', 'completedTableBody');
+        setupTableSearch('searchCancelled', 'cancelledTableBody');
+    </script>
+</body>
+</html>

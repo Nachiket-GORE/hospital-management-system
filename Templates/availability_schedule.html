@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Availability Schedule - {{ doctor.name }}</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_dashboard') }}">Back to Dashboard</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">Availability Schedule for Dr. {{ doctor.name }}</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Doctor Information Card - Horizontal Layout -->
+        <div class="custom-card custom-mb-5" style="border: 2px solid #14B8A6;">
+            <div class="custom-card-header custom-text-center" style="background-color: #5B21B6; color: white;">
+                <h5 class="custom-card-title" style="margin: 0;">Doctor Information</h5>
+            </div>
+            <div class="custom-card-body">
+                <div class="custom-row custom-mb-3">
+                    <div class="custom-col-md-6">
+                        <p><strong>Name:</strong> {{ doctor.name }}</p>
+                    </div>
+                    <div class="custom-col-md-6">
+                        <p><strong>Specialization:</strong> {{ doctor.department.name }}</p>
+                    </div>
+                </div>
+                <div class="custom-row">
+                    <div class="custom-col-md-6">
+                        <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                    </div>
+                    <div class="custom-col-md-6">
+                        <p><strong>Contact:</strong> {{ doctor.contact or 'N/A' }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Time Slots Card -->
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #14B8A6;">
+                <div class="custom-card-header custom-text-center" style="background-color: #5B21B6; color: white;">
+                    <h3>Available Time Slots</h3>
+                </div>
+                <div class="custom-card-body">
+                    {% if availabilities %}
+                        {% for availability in availabilities %}
+                        <div class="custom-card custom-mb-4" style="border: 2px solid #14B8A6;">
+                            <div class="custom-card-header custom-text-center" style="background-color: #0EA5A4; color: white;">
+                                <h5 style="margin: 0;">{{ availability.date.strftime('%A, %B %d, %Y') }}</h5>
+                            </div>
+                            <div class="custom-card-body">
+                                <div class="custom-row" style="justify-content: center;">
+                                    {% for slot in availability.slots %}
+                                    {% set slot_key = slot.start_time + '-' + slot.end_time %}
+                                    <div style="flex: 0 0 auto; margin: 0.5rem; text-align: center;">
+                                        {% if slot_key in availability.booked_slots %}
+                                        <div class="custom-card" style="min-width: 140px; background-color: #dc3545; color: white; border: 1px solid #14B8A6;">
+                                            <div class="custom-card-body" style="padding: 0.75rem;">
+                                                <p class="mb-2" style="margin: 0;"><strong>{{ slot.start_time }} - {{ slot.end_time }}</strong></p>
+                                                <span style="font-size: 0.85rem;">Booked</span>
+                                            </div>
+                                        </div>
+                                        {% else %}
+                                        <div class="custom-card" style="min-width: 140px; background-color: #E8F5F5; border: 1px solid #14B8A6;">
+                                            <div class="custom-card-body" style="padding: 0.75rem;">
+                                                <p class="mb-2" style="margin: 0;"><strong>{{ slot.start_time }} - {{ slot.end_time }}</strong></p>
+                                                <a href="{{ url_for('main.book_appointment', doctor_id=doctor.id, date=availability.date.strftime('%Y-%m-%d'), start_time=slot.start_time, end_time=slot.end_time) }}" class="custom-btn custom-btn-success custom-btn-sm" style="font-size: 0.75rem; padding: 0.25rem 0.5rem;">Book</a>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="custom-alert custom-alert-info" role="alert">
+                            No availability schedules found for this doctor.
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

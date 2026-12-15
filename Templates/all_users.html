@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Users - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.admin_dashboard') }}">Back to Dashboard</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">All Users</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #5B21B6;">
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; background-color: #5B21B6; color: white;">
+                    <h3 style="margin: 0;">Users List</h3>
+                    <input type="text" id="userSearch" placeholder="Search users..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;" id="userTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Gender</th>
+                                <th>Contact</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in users %}
+                            <tr>
+                                <td>{{ user.id }}</td>
+                                <td>
+
+                                        {{ user.patient.name if user.patient else 'N/A' }}
+                                   \
+
+                                </td>
+                                <td>{{ user.email }}</td>
+                                <td>
+
+                                        {{ user.patient.gender or 'N/A' }}
+
+                                </td>
+                                <td>
+
+                                        {{ user.patient.contact or 'N/A' }}
+
+                                </td>
+                                <td>
+                                    {% if user.is_active %}
+                                        <span class="custom-badge custom-badge-success">Active</span>
+                                    {% else %}
+                                        <span class="custom-badge custom-badge-danger">Inactive</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if user.role != 'admin' %}
+                                        <a href="{{ url_for('main.edit_user', user_id=user.id) }}" class="custom-btn custom-btn-sm custom-btn-warning">Edit</a>
+                                        <form method="POST" action="{{ url_for('main.toggle_user_status', user_id=user.id) }}" class="custom-inline">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <button type="submit" class="custom-btn custom-btn-sm {% if user.is_active %}custom-btn-danger{% else %}custom-btn-success{% endif %}">
+                                                {% if user.is_active %}Block{% else %}Unblock{% endif %}
+                                            </button>
+                                        </form>
+                                        <a href="{{ url_for('main.admin_user_history', user_id=user.id) }}" class="custom-btn custom-btn-sm custom-btn-info">View</a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // User search functionality
+        const userSearchInput = document.getElementById('userSearch');
+        if (userSearchInput) {
+            userSearchInput.addEventListener('keyup', function() {
+                const searchValue = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('#userTable tbody tr');
+                rows.forEach(row => {
+                    let found = false;
+                    for (let i = 0; i < row.cells.length; i++) {
+                        const cellText = row.cells[i].textContent.toLowerCase().trim();
+                        if (cellText.includes(searchValue)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    row.style.display = found ? '' : 'none';
+                });
+            });
+        }
+    </script>
+</body>
+</html>

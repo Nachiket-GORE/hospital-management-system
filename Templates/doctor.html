@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #5B21B6;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.doctor_history') }}">History</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">Doctor Dashboard</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Profile Card -->
+        <div class="custom-mt-5">
+            <div class="custom-card">
+                <div class="custom-card-header custom-text-center">
+                    <h3>Profile Information</h3>
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-row custom-mb-3">
+                        <div class="custom-col-md-6">
+                            <p><strong>Name:</strong> {{ doctor.name }}</p>
+                        </div>
+                        <div class="custom-col-md-6">
+                            <p><strong>Email:</strong> {{ doctor.user.email }}</p>
+                        </div>
+                    </div>
+                    <div class="custom-row custom-mb-3">
+                        <div class="custom-col-md-6">
+                            <p><strong>Specialization:</strong> {{ doctor.department.name if doctor.department else 'N/A' }}</p>
+                        </div>
+                        <div class="custom-col-md-6">
+                            <p><strong>Experience:</strong> {{ doctor.experience_years }} years</p>
+                        </div>
+                    </div>
+                    <div class="custom-row custom-mb-3">
+                        <div class="custom-col-md-6">
+                            <p><strong>Contact:</strong> {{ doctor.contact or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div class="custom-row">
+                        <div class="custom-col-md-12">
+                            <a href="{{ url_for('main.edit_doctor_profile') }}" class="custom-btn custom-btn-primary">Edit Profile</a>
+                            <a href="{{ url_for('main.create_availability') }}" class="custom-btn custom-btn-success">Provide Availability</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <br>
+        <br>
+        <!-- Quick Stats - 3 Box -->
+        <div class="custom-row custom-mt-5">
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Total Appointments</h5>
+                        <p class="custom-card-text">{{ total_appointments }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Upcoming Appointments</h5>
+                        <p class="custom-card-text">{{ upcoming_appointments|length }}</p>
+                    </div>
+                </div>
+            </div>
+            <div class="custom-col-md-4">
+                <div class="custom-card custom-text-center">
+                    <div class="custom-card-body">
+                        <h5 class="custom-card-title">Completed Appointments</h5>
+                        <p class="custom-card-text">{{ completed_appointments }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-mt-5">
+            <div class="custom-card" style="border: 2px solid #14B8A6;">
+                <div class="custom-card-header" style="background-color: #14B8A6; color: white; display: flex; justify-content: space-between; align-items: center;">
+                    <h3 style="margin: 0;">Upcoming Appointments</h3>
+                    <input type="text" id="searchAppointments" placeholder="Search appointments..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+                </div>
+                <div class="custom-card-body">
+                    <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient Name</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            {% for appointment in upcoming_appointments %}
+                            <tr>
+                                <td>{{ appointment.id }}</td>
+                                <td>{{ appointment.patient.name }}</td>
+                                <td>{{ appointment.date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</td>
+                                <td>{{ appointment.status }}</td>
+                                <td>
+                                    <a href="{{ url_for('main.update_patient_history', appointment_id=appointment.id) }}" class="custom-btn custom-btn-info custom-btn-sm">Update History</a>
+                                    <form method="POST" action="{{ url_for('main.mark_complete', appointment_id=appointment.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="custom-btn custom-btn-success custom-btn-sm">Mark Complete</button>
+                                    </form>
+                                    <form method="POST" action="{{ url_for('main.cancel_appointment', appointment_id=appointment.id) }}" style="display:inline;">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="custom-btn custom-btn-danger custom-btn-sm">Cancel</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const searchInput = document.getElementById('searchAppointments');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const searchValue = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('#appointmentsTableBody tr');
+                rows.forEach(row => {
+                    let found = false;
+                    for (let i = 0; i < row.cells.length; i++) {
+                        const cellText = row.cells[i].textContent.toLowerCase().trim();
+                        if (cellText.includes(searchValue)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    row.style.display = found ? '' : 'none';
+                });
+            });
+        }
+    </script>
+</body>
+</html>

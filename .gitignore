@@ -1,0 +1,36 @@
+# Local hospital records and backups
+instance/
+*.db
+*.db-*
+*.sqlite*
+*.sql
+*.bak
+backups/
+uploads/
+*.log
+
+# Credentials and local configuration
+.env
+.env.*
+.flaskenv
+*.pem
+*.key
+
+# Python environments and generated files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Editors and operating systems
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

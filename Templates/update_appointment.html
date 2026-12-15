@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Appointment - Hospital Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin.css') }}">
+
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="{{ url_for('main.patient_dashboard') }}">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.appointments') }}">My Appointments</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_history') }}">History</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.user_doctor') }}">Doctors</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="custom-alert custom-alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="custom-container" style="display: flex; justify-content: center; align-items: center; min-height: calc(100vh - 70px); padding: 2rem;">
+        {% if availabilities %}
+            <div class="custom-card" style="border: 2px solid #14B8A6; max-width: 700px; width: 100%; padding: 2.5rem;">
+                <div class="custom-card-header" style="background: linear-gradient(135deg, #0EA5A4 0%, #14B8A6 100%); margin: -2.5rem -2.5rem 2.5rem -2.5rem; padding: 1.5rem;">
+                    <h4 style="margin: 0; color: white; text-align: center;">Update Appointment</h4>
+                </div>
+
+                <div style="padding: 0;">
+                    <!-- Current Appointment Info -->
+                    <h5 style="font-size: 1rem; font-weight: 600; color: #333; margin-bottom: 2rem; text-align: center; padding-bottom: 1rem; border-bottom: 2px solid #14B8A6;">Current Appointment Details</h5>
+
+                    <!-- Row 1: Doctor, Department -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <p style="color: #333; margin: 0;"><strong>Doctor:</strong> {{ appointment.doctor.name }}</p>
+                        </div>
+                        <div class="form-group">
+                            <p style="color: #333; margin: 0;"><strong>Department:</strong> {{ appointment.doctor.department.name }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Date, Time -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <p style="color: #333; margin: 0;"><strong>Date:</strong> {{ appointment.date.strftime('%d %b %Y') }}</p>
+                        </div>
+                        <div class="form-group">
+                            <p style="color: #333; margin: 0;"><strong>Time:</strong> {{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="form-row full" style="margin-bottom: 2rem;">
+                        <div class="form-group">
+                            <p style="color: #333; margin: 0;"><strong>Status:</strong> <span class="custom-badge" style="background: linear-gradient(135deg, #0EA5A4 0%, #14B8A6 100%); color: white; display: inline-block; margin-left: 0.5rem; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.9rem;">{{ appointment.status }}</span></p>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 3rem 0;">
+
+                    <!-- New Slot Selection -->
+                    <form method="POST" action="{{ url_for('main.update_appointment', appointment_id=appointment.id) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <h5 style="font-size: 1rem; font-weight: 600; color: #333; margin-bottom: 2rem; text-align: center; padding-bottom: 1rem; border-bottom: 2px solid #14B8A6;">Select New Time Slot</h5>
+
+                        <div class="form-group" style="margin-bottom: 2.5rem;">
+                            <label for="new_slot" class="form-label">Available Time Slots</label>
+                            <select class="form-control" id="new_slot" name="new_slot" required>
+                                <option value="">Choose a new time slot...</option>
+                                {% for availability in availabilities %}
+                                    {% for slot in availability.slots %}
+                                        {% set slot_key = slot.start_time + '-' + slot.end_time %}
+                                        {% if slot_key not in availability.booked_slots %}
+                                            <option value="{{ availability.date.strftime('%Y-%m-%d') }}|{{ slot.start_time }}|{{ slot.end_time }}">
+                                                {{ availability.date.strftime('%d %b %Y') }} - {{ slot.start_time }} to {{ slot.end_time }}
+                                            </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div style="display: flex; gap: 1.5rem; justify-content: center; margin-top: 2.5rem;">
+                            <button type="submit" class="custom-btn custom-btn-primary">Update Appointment</button>
+                            <a href="{{ url_for('main.appointments') }}" class="custom-btn custom-btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        {% else %}
+            <div class="custom-card" style="border: 2px solid #14B8A6; max-width: 700px; width: 100%; padding: 2.5rem;">
+                <div class="custom-card-header" style="background: linear-gradient(135deg, #0EA5A4 0%, #14B8A6 100%); margin: -2.5rem -2.5rem 2.5rem -2.5rem; padding: 1.5rem;">
+                    <h4 style="margin: 0; color: white; text-align: center;">No Available Slots</h4>
+                </div>
+                <div style="text-align: center; padding: 1rem;">
+                    <p style="color: #666; font-size: 1.1rem; margin-bottom: 2rem;">No available time slots for this doctor at the moment.</p>
+                    <a href="{{ url_for('main.appointments') }}" class="custom-btn custom-btn-secondary">Back to Appointments</a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

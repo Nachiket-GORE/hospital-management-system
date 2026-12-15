@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Appointment Profile - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.all_appointments') }}">All Appointments</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+    <div class="custom-container custom-mt-5">
+        <h1 class="custom-text-center custom-mb-4">Appointment Profile</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="custom-alert custom-alert-{{ category }} custom-alert-dismissible custom-fade custom-show" role="alert">
+                        {{ message }}
+                        <button type="button" class="custom-btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Three Cards in a Row -->
+        <div class="custom-mt-4">
+            <div class="custom-row">
+                <!-- Appointment Details -->
+                <div class="custom-col-md-4">
+                    <div class="custom-card" style="border: 2px solid #14B8A6; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        <div class="custom-card-header custom-text-center" style="background-color: #14B8A6; color: white;">
+                            <h5 class="custom-card-title">Appointment Details</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <p><strong>Date:</strong> {{ appointment.date.strftime('%Y-%m-%d') }}</p>
+                            <p><strong>Time:</strong> {{ appointment.start_time.strftime('%H:%M') }} - {{ appointment.end_time.strftime('%H:%M') }}</p>
+                            <p><strong>Status:</strong> <span class="custom-badge custom-badge-{{ 'success' if appointment.status == 'Completed' else 'warning' }}">{{ appointment.status }}</span></p>
+                            <p><strong>Completed Time:</strong> {{ appointment.updated_at.strftime('%Y-%m-%d %H:%M') if appointment.updated_at else 'N/A' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Patient Information -->
+                <div class="custom-col-md-4">
+                    <div class="custom-card" style="border: 2px solid #14B8A6; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        <div class="custom-card-header custom-text-center" style="background-color: #14B8A6; color: white;">
+                            <h5 class="custom-card-title">Patient Information</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <p><strong>Name:</strong> {{ appointment.patient.name }}</p>
+                            <p><strong>Email:</strong> {{ appointment.patient.user.email }}</p>
+                            <p><strong>Contact:</strong> {{ appointment.patient.contact or 'N/A' }}</p>
+                            <p><strong>Address:</strong> {{ appointment.patient.address or 'N/A' }}</p>
+                            <p><strong>Date of Birth:</strong> {{ appointment.patient.date_of_birth.strftime('%Y-%m-%d') if appointment.patient.date_of_birth else 'N/A' }}</p>
+                            <p><strong>Gender:</strong> {{ appointment.patient.gender or 'N/A' }}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Doctor Information -->
+                <div class="custom-col-md-4">
+                    <div class="custom-card" style="border: 2px solid #14B8A6; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                        <div class="custom-card-header custom-text-center" style="background-color: #14B8A6; color: white;">
+                            <h5 class="custom-card-title">Doctor Information</h5>
+                        </div>
+                        <div class="custom-card-body">
+                            <p><strong>Name:</strong> {{ appointment.doctor.name }}</p>
+                            <p><strong>Email:</strong> {{ appointment.doctor.user.email }}</p>
+                            <p><strong>Department:</strong> {{ appointment.doctor.department.name }}</p>
+                            <p><strong>Experience:</strong> {{ appointment.doctor.experience_years }} years</p>
+                            <p><strong>Contact:</strong> {{ appointment.doctor.contact or 'N/A' }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Patient History with this Doctor -->
+        <div class="custom-mt-4">
+            <div class="custom-card" style="border: 2px solid #14B8A6; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                <div class="custom-card-header custom-text-center" style="background-color: #14B8A6; color: white;">
+                    <h3>Patient History with this Doctor</h3>
+                </div>
+                <div class="custom-card-body">
+                    <div class="custom-table-responsive">
+                        <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;">
+                            <thead style="background-color: #14B8A6; color: white;">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Time</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Tests Done</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for treatment in patient_history %}
+                                <tr>
+                                    <td>{{ treatment.appointment.date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ treatment.appointment.start_time.strftime('%H:%M') }} - {{ treatment.appointment.end_time.strftime('%H:%M') }}</td>
+                                    <td>{{ treatment.diagnosis or 'N/A' }}</td>
+                                    <td>{{ treatment.prescription or 'N/A' }}</td>
+                                    <td>{{ treatment.test_done or 'N/A' }}</td>
+                                    <td>{{ treatment.visit_type or 'N/A' }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not patient_history %}
+                        <p class="custom-text-muted">No previous history with this doctor.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="custom-text-center custom-mt-4">
+            <a href="{{ url_for('main.all_appointments') }}" class="custom-btn custom-btn-secondary">Back to All Appointments</a>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

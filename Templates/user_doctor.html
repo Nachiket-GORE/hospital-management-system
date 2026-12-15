@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Doctors - Hospital Management System</title>
+    <link href="{{ url_for('static', filename='admin.css') }}" rel="stylesheet">
+</head>
+<body>
+    <nav class="custom-navbar" style="background-color: #0EA5A4;">
+        <div class="custom-container">
+            <a class="custom-navbar-brand" href="#">Hospital Management System</a>
+            <ul class="custom-navbar-nav">
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_dashboard') }}">Dashboard</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.patient_history') }}">History</a></li>
+                <li><a class="custom-nav-link" href="{{ url_for('main.logout') }}">Logout</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="custom-container custom-mt-5">
+        <div class="custom-card" style="border: 2px solid #5B21B6;">
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 1.5rem; background-color: #0EA5A4; color: white;">
+                <h3 style="margin: 0;">Available Doctors</h3>
+                <input type="text" id="doctorSearch" placeholder="Search doctors..." style="padding: 0.5rem 1rem; border: none; border-radius: 6px; width: 300px; font-size: 0.95rem;">
+            </div>
+            <div class="custom-card-body">
+                {% if doctors %}
+                <div class="custom-table-responsive">
+                    <table class="custom-table custom-table-striped" style="border: 2px solid #14B8A6;" id="doctorTable">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Description</th>
+                                <th>Contact</th>
+                                <th>Experience</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doctor in doctors %}
+                            <tr>
+                                <td>{{ doctor.name }}</td>
+                                <td>{{ doctor.department.name if doctor.department else 'N/A' }}</td>
+                                <td>{{ doctor.description or (doctor.department.description if doctor.department and doctor.department.description else 'N/A') }}</td>
+                                <td>{{ doctor.contact or 'N/A' }}</td>
+                                <td>{{ doctor.experience_years }} years</td>
+                                <td>
+                                    <a href="{{ url_for('main.availability_schedule', doctor_id=doctor.id) }}" class="custom-btn custom-btn-primary custom-btn-sm">View Availability</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <div class="custom-alert custom-alert-info custom-text-center">No doctors found.</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="custom-text-center custom-mt-4">
+            <a href="{{ url_for('main.patient_dashboard') }}" class="custom-btn custom-btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Doctor search functionality - search all cells
+        const doctorSearchInput = document.getElementById('doctorSearch');
+        if (doctorSearchInput) {
+            doctorSearchInput.addEventListener('keyup', function() {
+                const searchValue = this.value.toLowerCase().trim();
+                const rows = document.querySelectorAll('#doctorTable tbody tr');
+                rows.forEach(row => {
+                    let found = false;
+                    for (let i = 0; i < row.cells.length; i++) {
+                        const cellText = row.cells[i].textContent.toLowerCase().trim();
+                        if (cellText.includes(searchValue)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                    row.style.display = found ? '' : 'none';
+                });
+            });
+        }
+    </script>
+</body>
+</html>
