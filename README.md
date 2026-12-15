@@ -1,12 +1,48 @@
 # Hospital appointment manager
 
-This Flask application uses SQLite to manage appointments and treatment records.
+This Flask and SQLite application connects doctors' schedules, patient bookings
+and treatment records. Each user signs in to a dashboard tailored to their role.
 
-| Role | Main tasks |
-| --- | --- |
-| Administrator | Manage departments, doctors, users and schedules |
-| Doctor | Publish availability, record treatments and complete visits |
-| Patient | Register, find a doctor, book or reschedule visits and review history |
+## Features
+
+### Patients
+
+- **Find a doctor.** Search the directory and compare departments, years of
+  experience and contact details before choosing a doctor.
+- **Manage appointments.** View a doctor's schedule, choose an open time and
+  confirm the booking. Reschedule an upcoming visit or cancel it from the
+  appointments page.
+- **Review treatment history.** Browse completed visits grouped by doctor.
+  Each entry shows the visit date, tests, diagnosis, prescription and medicines
+  recorded by the doctor.
+- **Update a profile.** Edit contact information, address, date of birth and
+  password.
+
+### Doctors
+
+- **Publish availability.** Add multiple time slots for a day and edit the
+  schedule as availability changes. The app rejects overlapping slots.
+- **Manage consultations.** Review upcoming appointments, cancel a booking
+  when needed and mark a visit complete after the consultation.
+- **Record treatment.** Review earlier visits with the same patient, then add
+  or update the visit type, tests performed, diagnosis, prescription and medicines.
+
+### Administrators
+
+- **Organize departments and staff.** Create departments, register doctors,
+  assign specializations and manage schedules on a doctor's behalf.
+- **Manage accounts.** Search for users, edit profiles and deactivate or
+  reactivate accounts while retaining their records.
+- **Monitor appointments.** Review upcoming, completed and cancelled visits,
+  open appointment details and look up patient histories.
+
+### What happens when a booking changes?
+
+If a patient moves a 9:00 appointment to 10:00, the app checks that the new
+slot is still open before releasing the original one. If another patient books
+a cancelled slot, they receive a separate appointment record. The original
+patient's treatment stays linked to their visit. Completed visits cannot be
+cancelled or rescheduled.
 
 ## Local setup
 
