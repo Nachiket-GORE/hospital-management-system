@@ -36,14 +36,6 @@ and treatment records. Each user signs in to a dashboard tailored to their role.
 - **Monitor appointments.** Review upcoming, completed and cancelled visits,
   open appointment details and look up patient histories.
 
-### What happens when a booking changes?
-
-If a patient moves a 9:00 appointment to 10:00, the app checks that the new
-slot is still open before releasing the original one. If another patient books
-a cancelled slot, they receive a separate appointment record. The original
-patient's treatment stays linked to their visit. Completed visits cannot be
-cancelled or rescheduled.
-
 ## Local setup
 
 For an existing installation, stop the app and back up `instance/hospital.db`
@@ -81,8 +73,3 @@ already been reassigned by older versions.
 Set SECRET_KEY to a private random value shared by all workers for persistent
 sessions. Without it each process generates a new key and restarts sign users out.
 Use the local Flask server for development only.
-
-## Tests
-
-Run `python -m unittest -v` for isolated in-memory tests. GitHub Actions runs
-the same command on pushes and pull requests using Python 3.13 on Ubuntu.
